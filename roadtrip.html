@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<!-- Garland Road Trip Companion — v1.3.2 — Dec 2026
+     Single file, works offline, no external requests.
+     Route: Coolum to Byron Bay, with approximate times and distances.
+     This file runs locally in your browser; every button on this page works
+     and answers instantly; the sounds are tones made live in your browser
+     with Web Audio, not recordings. No GPS, no live traffic, no live road
+     conditions, no real-time distances or fuel prices, no calls, no
+     emergency alerts. Always check real road conditions and drive safely.
+     Never use a phone while driving. See README.md for honest limits. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road Trip Companion — Coolum to Byron Bay</title>
+<style>
+  :root {
+    --navy: #12314e; --teal: #0e7c7b; --teal-dark: #0a5e5d;
+    --amber: #ffb703; --amber-dark: #b26a00; --cream: #fff9ec;
+    --ink: #1c2b33; --card: #ffffff; --blue: #1565c0; --green: #2e7d32; --red: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size:18px; line-height: 1.5;
+    color: var(--ink); background: var(--cream); margin: 0; padding: 0; }
+  header { background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: #fff; padding: 28px 20px 22px; text-align: center; }
+  header h1 { font-size:26px; margin: 0 0 6px; }
+  header p { font-size:18px; margin: 4px 0; opacity: 0.95; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  h2 { font-size:22px; margin: 28px 0 10px; padding-bottom: 6px;
+    border-bottom: 4px solid var(--amber); }
+  .safety { background: #ffcdd2; border: 4px solid var(--red); border-radius: 14px;
+    padding: 16px 18px; font-size:18px; font-weight: bold; margin: 16px 0; }
+  .info-box { background: #ffe082; border: 3px solid var(--amber-dark); border-radius: 14px;
+    padding: 14px 18px; font-size:18px; font-weight: bold; margin: 16px 0; }
+  .card { background: var(--card); border: 1px solid #d8d2c4; border-radius: 18px;
+    padding: 18px; margin: 12px 0; box-shadow: 0 4px 14px rgba(18, 49, 78, 0.12); }
+  .stop { display: flex; gap: 14px; align-items: flex-start; background: #f2f8f8;
+    border: 2px solid #cfe3e3; border-radius: 14px; padding: 14px; margin: 10px 0; }
+  .stop .pic { font-size:40px; line-height: 1; }
+  .stop .name { font-weight: bold; font-size:20px; }
+  .stop .detail { font-size:18px; color: #455a64; }
+  .stop.done { border-color: var(--green); background: #e8f5e9; }
+  .stop.current { border-color: var(--amber); border-width: 4px; background: #fff8e1; }
+  button { font-size:18px; font-weight: bold; padding: 16px 24px; margin: 6px 6px 6px 0;
+    border-radius: 16px; border: none; color: #fff; background: var(--green);
+    cursor: pointer; min-height: 68px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2); }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button.blue { background: var(--blue); }
+  button.orange { background: #ef6c00; }
+  button.teal { background: var(--teal); }
+  button.red { background: var(--red); }
+  button.grey { background: #616161; }
+  button.small { font-size:18px; min-height: 52px; padding: 10px 18px; }
+  #breakBox { background: #e3f2fd; border: 4px solid var(--blue); border-radius: 18px;
+    padding: 24px; margin: 14px 0; font-size:22px; font-weight: bold; text-align: center; }
+  #said { background: #f1f8e9; border: 2px solid #7cb342; border-radius: 14px;
+    padding: 14px 16px; margin: 12px 0; min-height: 64px; }
+  .small { font-size:18px; color: #455a64; }
+  ul { margin: 8px 0; padding-left: 28px; }
+  li { margin: 10px 0; }
+  li label { cursor: pointer; }
+  input[type="checkbox"] { width: 30px; height: 30px; vertical-align: middle; margin-right: 10px; }
+  li.ticked { text-decoration: line-through; opacity: 0.6; }
+  .tag { display: inline-block; background: var(--amber); color: var(--navy);
+    font-weight: bold; font-size:18px; border-radius: 999px; padding: 4px 14px; }
+  footer { text-align: center; padding: 20px; font-size:18px; color: #455a64; }
+
+  /* --- v1.3.2 app shell: separate pages, polished theme --- */
+  body { font-size: 18px; padding-bottom: 84px; }
+  h1 { font-size: 26px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 20px; }
+  button { font-size: 18px; }
+  .app-header { max-width: 960px; margin: 0 auto; padding: 14px 16px 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .app-header .brand { font-weight: 800; font-size: 18px; letter-spacing: 1px; color: #0f766e; }
+  .app-header .app-name { font-weight: 700; font-size: 18px; }
+  .version-badge { display: inline-block; background: #14365d; color: #fff; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; }
+  .app-page { display: none; }
+  .app-page.active { display: block; }
+  .app-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 960px; background: #14365d; display: flex; gap: 4px; padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); z-index: 50; box-shadow: 0 -4px 16px rgba(0,0,0,.25); border-radius: 16px 16px 0 0; }
+  .app-nav button { flex: 1; background: transparent; border: 2px solid transparent; color: #cfe3e3; font-size: 15px; font-weight: 700; padding: 12px 4px; min-height: 56px; border-radius: 12px; margin: 0; box-shadow: none; }
+  .app-nav button.active { background: #f5b301; color: #14365d; border-color: #f5b301; }
+  .back-btn { background: #fff !important; color: #14365d !important; border: 2px solid #14365d !important; font-size: 18px; padding: 12px 18px; min-height: 56px; margin: 12px 0; }
+  .hint-box { background: #e8f4fd; border: 2px solid #0f766e; border-radius: 14px; padding: 12px 14px; font-size: 17px; margin: 12px 0; }
+  .why-card { background: linear-gradient(135deg, #14365d, #0f766e); color: #fff; border-radius: 18px; padding: 18px; margin: 16px 0; box-shadow: 0 4px 14px rgba(20,54,93,.25); }
+  .why-card h3 { color: #ffcd00; margin-top: 0; }
+  .why-card p, .why-card li { color: #fff; font-size: 17px; }
+  .why-card ul { margin: 8px 0; padding-left: 22px; }
+  #app-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; background: #14365d; color: #fff; font-size: 17px; font-weight: 700; border-radius: 999px; padding: 10px 18px; display: none; z-index: 60; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .card, .note, .message, .progress-box, .budget-box, .add-box, #quiz, #breatheBox { border-radius: 18px; box-shadow: 0 4px 14px rgba(20,54,93,.12); }
+  .app-header .settings-btn { margin-left: auto; background: #fff !important; color: #14365d !important; border: 2px solid #14365d !important; font-size: 16px; font-weight: 700; padding: 8px 14px; min-height: 44px; border-radius: 12px; box-shadow: none; }
+  #routeMsg, #breakMsg, #packMsg, #settingsMsg { background: #f1f8e9; border: 2px solid #7cb342; border-radius: 14px; padding: 14px 16px; margin: 12px 0; min-height: 56px; }
+</style>
+</head>
+<body>
+<div class="app-header"><span class="brand">GARLAND</span><span class="app-name">Road Trip Companion</span><span class="version-badge">v1.3.2</span><button type="button" class="settings-btn" onclick="showAppPage('settings')" aria-label="Settings and privacy">&#9881;&#65038; Settings</button></div>
+<header>
+  <h1>🚗 Road Trip Companion</h1>
+  <p>Coolum to Byron Bay — route, rest stops, and Aussie sounds.</p>
+  <p><span class="tag">v1.3.2</span></p>
+</header>
+<main><div class="app-page active" id="page-home">
+
+<div class="safety">⚠️ SAFETY FIRST — Never use a phone while driving. The passenger uses
+this page, or use it before you leave and after you arrive. The driver must
+keep their eyes on the road and their hands on the wheel. If you feel tired,
+pull over somewhere safe and rest. This page cannot tell if you are tired.</div>
+
+<div class="info-box">Route times and distances are approximate. Check real road
+conditions before you go.</div>
+
+<p>
+  <button class="blue" id="voiceBtn" type="button">🔊 Voice: ON</button>
+  <button class="orange" id="readNextBtn" type="button">🔊 Read next stop out loud</button>
+</p>
+<div id="said" aria-live="polite">Tap a button. I will say it out loud, and show the words here too.</div>
+
+<div class="why-card"><h3>Why Garland?</h3><ul><li>Works offline — no internet needed.</li><li>One-off price — no subscription, no account.</li><li>Simple and clear — big buttons, plain words.</li><li>Instant — no waiting, no delays.</li><li>Made to help people.</li></ul></div></div>
+<div class="app-page" id="page-route"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Route page. Tap a button below — every button works straight away.</p><h2>🗺️ Route — Coolum to Byron Bay</h2>
+<p class="small">Distances and times below are approximate. Real driving times
+change with traffic, weather, and road works.</p>
+<div class="card" id="routeList"></div>
+<p>
+  <button class="teal" id="arrivedBtn" type="button">✅ We arrived at this stop</button>
+  <button class="grey" id="resetRouteBtn" type="button">Start the trip again</button>
+</p>
+<p id="routeMsg" aria-live="polite" style="display:none"></p>
+
+</div>
+<div class="app-page" id="page-breaks"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Breaks page. Tap a button below — every button works straight away.</p><h2>☕ Rest stop reminders — take a break</h2>
+<div class="card">
+  <p>Plan a break at least every 2 hours. Stretch, drink water, and rest your eyes.</p>
+  <div id="breakBox">Time since your last break: 0 minutes.</div>
+  <p>
+    <button class="red" id="breakBtn" type="button">🛑 TAKE A BREAK NOW</button>
+    <button class="green" id="breakDoneBtn" type="button" style="background:#2e7d32;">✅ Break done — back on the road</button>
+  </p>
+  <p>
+    <button class="small grey" id="test2hBtn" type="button">Test: simulate 2 hours passing</button>
+  </p>
+  <p id="breakMsg" aria-live="polite" style="display:none"></p>
+  <p class="small">The timer only runs while this page is open. It is a reminder, not a safety device. It cannot tell if the driver is tired — only
+  the driver can. If in doubt, stop and rest.</p>
+</div>
+
+</div>
+<div class="app-page" id="page-sounds"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Sounds page. Tap a button below — every button works straight away.</p><h2>🎵 Aussie road trip sounds</h2>
+<div class="card">
+  <p>Sounds are generated live in your browser with Web Audio. Tap to play, tap Stop to stop.</p>
+  <p>
+    <button class="teal" id="kookaburraBtn" type="button">🐦 Kookaburra laugh</button>
+    <button class="teal" id="magpieBtn" type="button">🎶 Magpie warble</button>
+    <button class="teal" id="droneBtn" type="button">🌀 Didgeridoo drone</button>
+    <button class="teal" id="wavesBtn" type="button">🌊 Ocean waves</button>
+    <button class="grey" id="stopSoundBtn" type="button">⏹ Stop sound</button>
+  </p>
+  <p id="soundLine" class="small">No sound playing.</p>
+</div>
+
+</div>
+<div class="app-page" id="page-packing"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><p class="hint-box">Tip: you are on the Packing page. Tap a button below — every button works straight away.</p><h2>🎒 Packing checklist</h2>
+<div class="card">
+  <p class="small">Tick things off as you pack. The ticks only live on this
+  page — they are not saved anywhere.</p>
+  <ul id="packList"></ul>
+  <p><button class="grey small" id="clearPackBtn" type="button">Clear all ticks</button></p>
+  <p id="packMsg" aria-live="polite" style="display:none"></p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">About this companion</h2>
+  <p>This companion runs locally in your browser. Every button works and
+  answers instantly. The sounds are tones made in your browser, and the voice
+  uses your browser's own built-in speech. Nothing leaves your computer, and
+  no account is needed.</p>
+  <p>The route, stops, times, and distances are a guide only. Always check
+  real road conditions, follow road rules, and if you feel tired, pull over
+  somewhere safe. In an emergency, call 000 in Australia. This page cannot
+  call anyone for you.</p>
+</div>
+</div>
+<div class="app-page" id="page-settings"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><h2>Settings &amp; Privacy</h2><div class="card"><h3>Settings</h3><p><button id="settingsVoiceBtn" type="button">🔊 Voice: ON</button> <button id="settingsTextBtn" type="button">Text size: Normal</button></p><p><button id="settingsResetBtn" type="button" class="grey">Start the trip again</button></p><p id="settingsMsg" role="status"></p><h3>Privacy</h3><p>No account, no sign-in, no tracking. Nothing is saved or sent anywhere — the trip, timer, and packing ticks only live while this page is open. This companion works fully offline.</p><p class="small">Version 1.3.2 — Garland Road Trip Companion</p></div></div>
+<div class="app-page" id="page-help"><button class="back-btn" type="button" onclick="showAppPage('home')">&larr; Back to Home</button><h2>Help</h2><p class="hint-box">Tip: use the bar at the bottom to move between pages. Tap ← Back to Home on any page to come back here.</p><div class="card"><h3>How to use this app</h3><ul><li>Tap “We arrived at this stop” to move to the next stop.</li><li>Take a break at least every 2 hours — tap “TAKE A BREAK NOW”.</li><li>Tap a sound to play it, and “Stop sound” to stop it.</li><li>Tick things off on the packing checklist as you pack.</li></ul><h3>Need help?</h3><p><strong>Help resources — Australia:</strong> Emergency <strong>000</strong> — if you are in danger, call 000 now. Lifeline <strong>13 11 14</strong> — 24 hours. Beyond Blue <strong>1300 22 4636</strong> — 24 hours. Tell a trusted person near you. This app does not call anyone — you, or a person near you, must make the call.</p><p>Works offline. No account needed. Nothing is saved or sent anywhere.</p><p><button type="button" class="teal" onclick="showAppPage('settings')">⚙️ Open Settings &amp; Privacy</button></p></div></div></main>
+<footer>Garland Road Trip Companion — v1.3.2 &middot; US$49 one-off. Drive safe.</footer>
+
+<script>
+"use strict";
+
+// ----- Route: Coolum to Byron Bay. Distances/times are rough estimates. -----
+var ROUTE_STOPS = [
+  { pic: "🏖️", name: "Coolum Beach", detail: "Start here. Fill up, grab water and snacks. About 0 km." },
+  { pic: "🌊", name: "Noosa", detail: "About 30 km north — approx. Good first stretch of the legs." },
+  { pic: "🌉", name: "Brisbane", detail: "About 130 km south of Noosa — approx. Big city traffic: allow extra time." },
+  { pic: "🌇", name: "Gold Coast", detail: "About 80 km south of Brisbane — approx. Rest stop and fuel." },
+  { pic: "🏄", name: "Byron Bay", detail: "About 90 km south of the Gold Coast — approx. You made it!" }
+];
+
+var PACK_ITEMS = [
+  "Water bottles",
+  "Snacks",
+  "Phone charger",
+  "Sunscreen and hats",
+  "First aid kit",
+  "Paper map (in case the phone has no signal)",
+  "Spare tyre checked",
+  "Fuel — tank full before you leave"
+];
+
+// ----- Voice read-aloud (browser's built-in speech, if it has it) -----
+var voiceOn = true;
+var voiceBtn = document.getElementById("voiceBtn");
+var saidBox = document.getElementById("said");
+
+function showLine(id, text) {
+  var el = document.getElementById(id);
+  if (el) { el.textContent = text; el.style.display = "block"; }
+}
+
+function say(text) {
+  var shown = text;
+  if (voiceOn && !("speechSynthesis" in window)) {
+    shown = text + " (Voice is not on this device, so please read the words.)";
+  }
+  saidBox.textContent = shown;
+  if (!voiceOn) { return; }
+  if (!("speechSynthesis" in window)) { return; }
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function updateVoiceLabels() {
+  var label = voiceOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+  var a = document.getElementById("voiceBtn");
+  if (a) { a.textContent = label; }
+  var b = document.getElementById("settingsVoiceBtn");
+  if (b) { b.textContent = label; }
+}
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  if (!voiceOn && ("speechSynthesis" in window)) { window.speechSynthesis.cancel(); }
+  updateVoiceLabels();
+}
+
+voiceBtn.addEventListener("click", toggleVoice);
+
+// ----- Route: tap "arrived" to move to the next stop -----
+var currentStop = 0;
+var routeList = document.getElementById("routeList");
+
+function renderRoute() {
+  routeList.innerHTML = "";
+  ROUTE_STOPS.forEach(function (stop, i) {
+    var div = document.createElement("div");
+    div.className = "stop" + (i < currentStop ? " done" : "") + (i === currentStop ? " current" : "");
+    var tag = i < currentStop ? " — visited ✓" : (i === currentStop ? " — you are here" : "");
+    div.innerHTML = '<div class="pic">' + stop.pic + '</div>' +
+      '<div><div class="name">' + stop.name + tag + '</div>' +
+      '<div class="detail">' + stop.detail + '</div></div>';
+    routeList.appendChild(div);
+  });
+}
+
+function nextStopText() {
+  if (currentStop >= ROUTE_STOPS.length) { return "You have arrived in Byron Bay. Well done, and drive safe on the way home."; }
+  return "Next stop: " + ROUTE_STOPS[currentStop].name + ". " + ROUTE_STOPS[currentStop].detail;
+}
+
+document.getElementById("arrivedBtn").addEventListener("click", function () {
+  if (currentStop >= ROUTE_STOPS.length) {
+    say("You have already arrived in Byron Bay. Enjoy your trip!");
+    showLine("routeMsg", "You have already arrived in Byron Bay. Enjoy your trip!");
+    return;
+  }
+  var arrived = ROUTE_STOPS[currentStop].name;
+  currentStop += 1;
+  renderRoute();
+  if (currentStop >= ROUTE_STOPS.length) {
+    say("You arrived in Byron Bay. Well done! Time for a proper rest.");
+    showLine("routeMsg", "You arrived in Byron Bay. Well done! Time for a proper rest.");
+  } else {
+    say("You arrived at " + arrived + ". " + nextStopText());
+    showLine("routeMsg", "You arrived at " + arrived + ". " + nextStopText());
+  }
+});
+
+document.getElementById("resetRouteBtn").addEventListener("click", function () {
+  currentStop = 0;
+  renderRoute();
+  say("Trip started again. First stop: Coolum Beach.");
+  showLine("routeMsg", "Trip started again. First stop: Coolum Beach.");
+});
+
+document.getElementById("readNextBtn").addEventListener("click", function () {
+  say(nextStopText());
+});
+
+renderRoute();
+
+// ----- Rest stop timer (runs only while this page is open) -----
+var lastBreakAt = Date.now();
+var breakBox = document.getElementById("breakBox");
+var breakTimer = null;
+
+function minutesSinceBreak() {
+  return Math.floor((Date.now() - lastBreakAt) / 60000);
+}
+
+function updateBreakBox() {
+  var mins = minutesSinceBreak();
+  if (mins >= 120) {
+    breakBox.textContent = "⚠️ " + mins + " minutes since your last break. Time for a break — pull over somewhere safe.";
+    breakBox.style.background = "#ffcdd2";
+    breakBox.style.borderColor = "#c62828";
+  } else {
+    breakBox.textContent = "Time since your last break: " + mins + " minutes. Aim for a break every 2 hours.";
+    breakBox.style.background = "#e3f2fd";
+    breakBox.style.borderColor = "#1565c0";
+  }
+}
+
+breakTimer = setInterval(updateBreakBox, 30000);
+updateBreakBox();
+
+document.getElementById("breakBtn").addEventListener("click", function () {
+  say("Time for a break. Pull over somewhere safe. Stretch your legs, drink some water, and rest before you drive again. Never rush a tired driver.");
+  showLine("breakMsg", "Time for a break. Pull over somewhere safe. Stretch your legs, drink some water, and rest before you drive again. Never rush a tired driver.");
+});
+
+document.getElementById("breakDoneBtn").addEventListener("click", function () {
+  lastBreakAt = Date.now();
+  updateBreakBox();
+  say("Break done. Timer reset. Drive safe, and take another break in about 2 hours.");
+  showLine("breakMsg", "Break done. Timer reset. Drive safe, and take another break in about 2 hours.");
+});
+
+document.getElementById("test2hBtn").addEventListener("click", function () {
+  lastBreakAt = Date.now() - (121 * 60000);
+  updateBreakBox();
+  say("Test: the timer now shows 2 hours since your last break. Time for a break.");
+  showLine("breakMsg", "Test: the timer now shows 2 hours since your last break. Time for a break.");
+});
+
+// ----- Aussie sounds: tones made with Web Audio, not recordings -----
+var audioCtx = null;
+var currentNodes = [];
+var soundLine = document.getElementById("soundLine");
+
+function getAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { return null; }
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === "suspended") { audioCtx.resume(); }
+  return audioCtx;
+}
+
+function stopSound() {
+  currentNodes.forEach(function (n) {
+    try { n.stop(); } catch (e) { /* already stopped */ }
+    try { n.disconnect(); } catch (e) { /* already disconnected */ }
+  });
+  currentNodes = [];
+  soundLine.textContent = "No sound playing.";
+}
+
+function tone(freq, startAt, dur, type, vol) {
+  var ctx = getAudio();
+  if (!ctx) { return; }
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, ctx.currentTime + startAt);
+  gain.gain.linearRampToValueAtTime(vol || 0.15, ctx.currentTime + startAt + 0.05);
+  gain.gain.linearRampToValueAtTime(0, ctx.currentTime + startAt + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(ctx.currentTime + startAt);
+  osc.stop(ctx.currentTime + startAt + dur + 0.05);
+  currentNodes.push(osc);
+}
+
+function playSound(kind, label) {
+  stopSound();
+  var ctx = getAudio();
+  if (!ctx) {
+    soundLine.textContent = "Sound is not available on this device.";
+    say("Sound is not available on this device.");
+    return;
+  }
+  if (kind === "kookaburra") {
+    // Rapid descending chuckles: a kookaburra-style pattern, not a recording.
+    var f = 1400;
+    for (var i = 0; i < 10; i++) {
+      tone(f, i * 0.12, 0.1, "square", 0.08);
+      f = f * 0.92;
+    }
+  } else if (kind === "magpie") {
+    // Rising and falling warble: a magpie-style pattern.
+    var notes = [660, 880, 990, 880, 660, 550, 660, 880];
+    for (var j = 0; j < notes.length; j++) {
+      tone(notes[j], j * 0.22, 0.2, "sine", 0.15);
+    }
+  } else if (kind === "drone") {
+    // Low didgeridoo-style drone: two low tones with a slow wobble.
+    tone(82, 0, 4, "sawtooth", 0.12);
+    tone(123, 0, 4, "triangle", 0.08);
+    tone(82, 0.5, 3.5, "sine", 0.1);
+  } else if (kind === "waves") {
+    // Ocean-style wash: filtered noise is complex, so use slow low swells.
+    for (var k = 0; k < 6; k++) {
+      tone(180 + (k % 2) * 60, k * 0.7, 0.65, "sine", 0.08);
+    }
+  }
+  soundLine.textContent = "Playing: " + label + ".";
+  say("Playing " + label + ".");
+}
+
+document.getElementById("kookaburraBtn").addEventListener("click", function () { playSound("kookaburra", "kookaburra laugh"); });
+document.getElementById("magpieBtn").addEventListener("click", function () { playSound("magpie", "magpie warble"); });
+document.getElementById("droneBtn").addEventListener("click", function () { playSound("drone", "didgeridoo drone"); });
+document.getElementById("wavesBtn").addEventListener("click", function () { playSound("waves", "ocean waves"); });
+document.getElementById("stopSoundBtn").addEventListener("click", function () {
+  stopSound();
+  say("Sound stopped.");
+});
+
+// ----- Packing checklist (ticks live only on this page) -----
+var packList = document.getElementById("packList");
+var packBoxes = [];
+PACK_ITEMS.forEach(function (item) {
+  var li = document.createElement("li");
+  var label = document.createElement("label");
+  var box = document.createElement("input");
+  box.type = "checkbox";
+  box.addEventListener("change", function () {
+    li.className = box.checked ? "ticked" : "";
+  });
+  label.appendChild(box);
+  label.appendChild(document.createTextNode(item));
+  li.appendChild(label);
+  packList.appendChild(li);
+  packBoxes.push(box);
+});
+
+document.getElementById("clearPackBtn").addEventListener("click", function () {
+  packBoxes.forEach(function (b) { b.checked = false; });
+  var items = packList.getElementsByTagName("li");
+  for (var i = 0; i < items.length; i++) { items[i].className = ""; }
+  say("Checklist cleared. Ready to pack again.");
+  showLine("packMsg", "Checklist cleared. Ready to pack again.");
+});
+
+/* Settings page wiring */
+var settingsVoiceBtn = document.getElementById("settingsVoiceBtn");
+if (settingsVoiceBtn) { settingsVoiceBtn.addEventListener("click", toggleVoice); }
+var settingsTextBtn = document.getElementById("settingsTextBtn");
+var largeText = false;
+if (settingsTextBtn) { settingsTextBtn.addEventListener("click", function () {
+  largeText = !largeText;
+  document.body.style.fontSize = largeText ? "21px" : "18px";
+  settingsTextBtn.textContent = largeText ? "Text size: Larger" : "Text size: Normal";
+}); }
+var settingsResetBtn = document.getElementById("settingsResetBtn");
+if (settingsResetBtn) { settingsResetBtn.addEventListener("click", function () {
+  currentStop = 0; renderRoute();
+  lastBreakAt = Date.now(); updateBreakBox();
+  packBoxes.forEach(function (b) { b.checked = false; });
+  var items = packList.getElementsByTagName("li");
+  for (var i = 0; i < items.length; i++) { items[i].className = ""; }
+  var m = document.getElementById("settingsMsg");
+  if (m) { m.textContent = "Trip reset. Back at Coolum Beach, break timer reset, packing list cleared."; }
+}); }
+</script>
+<nav class="app-nav" aria-label="App pages"><button type="button" data-page="home" class="active" onclick="showAppPage('home')">🏠 Home</button><button type="button" data-page="route" class="" onclick="showAppPage('route')">🗺️ Route</button><button type="button" data-page="breaks" class="" onclick="showAppPage('breaks')">☕ Breaks</button><button type="button" data-page="sounds" class="" onclick="showAppPage('sounds')">🎵 Sounds</button><button type="button" data-page="packing" class="" onclick="showAppPage('packing')">🎒 Packing</button><button type="button" data-page="help" class="" onclick="showAppPage('help')">❓ Help</button></nav><div id="app-toast" role="status"></div>
+<script>
+/* v1.3.2 app shell: separate pages */
+(function(){
+  var toastTimer = null;
+  window.showAppPage = function(name){
+    var pages = document.querySelectorAll(".app-page");
+    for (var i=0;i<pages.length;i++){ pages[i].classList.remove("active"); }
+    var el = document.getElementById("page-" + name);
+    if (el) { el.classList.add("active"); }
+    var btns = document.querySelectorAll(".app-nav button");
+    for (var j=0;j<btns.length;j++){
+      btns[j].classList.toggle("active", btns[j].getAttribute("data-page") === name);
+    }
+    var toast = document.getElementById("app-toast");
+    if (toast){
+      var label = name.charAt(0).toUpperCase() + name.slice(1);
+      toast.textContent = "Opened " + label + " page.";
+      toast.style.display = "block";
+      if (toastTimer) { clearTimeout(toastTimer); }
+      toastTimer = setTimeout(function(){ toast.style.display = "none"; }, 1800);
+    }
+    if (window.scrollTo) { window.scrollTo(0,0); }
+  };
+})();
+</script>
+</body>
+</html>

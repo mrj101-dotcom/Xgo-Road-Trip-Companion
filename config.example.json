@@ -1,0 +1,67 @@
+{
+  "api": {
+    "api_key": "",
+    "nominatim_api_base_url": "https://nominatim.openstreetmap.org/search",
+    "open_meteo_api_base_url": "https://api.open-meteo.com/v1/forecast",
+    "osrm_api_base_url": "https://router.project-osrm.org/route/v1/driving/"
+  },
+  "break_reminder_minutes": 120,
+  "demo": true,
+  "gemini": {
+    "api_key": "",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "gemini-3.8-flash",
+    "pro_model": "gemini-3-pro"
+  },
+  "note": "No GPS, no live traffic, no live road conditions, no real-time distances. Check real road conditions before you go. In an emergency call 000 in Australia \u2014 this page cannot call anyone.",
+  "packing": [
+    "Water bottles",
+    "Snacks",
+    "Phone charger",
+    "Sunscreen and hats",
+    "First aid kit",
+    "Paper map (in case the phone has no signal)",
+    "Spare tyre checked",
+    "Fuel \u2014 tank full before you leave"
+  ],
+  "product": "Garland Road Trip Companion",
+  "route_name": "Coolum to Byron Bay (demo route)",
+  "safety_note": "Passenger only. Never use a phone while driving. Use before you leave or after you arrive.",
+  "sounds": [
+    "kookaburra",
+    "magpie",
+    "drone",
+    "waves"
+  ],
+  "sounds_note": "Demo tones made live in the browser with Web Audio, not recordings.",
+  "stops": [
+    {
+      "demo_distance_km_from_start": 0,
+      "name": "Coolum Beach",
+      "note": "Start here."
+    },
+    {
+      "demo_distance_km_from_start": 30,
+      "name": "Noosa",
+      "note": "Rough demo estimate."
+    },
+    {
+      "demo_distance_km_from_start": 160,
+      "name": "Brisbane",
+      "note": "Rough demo estimate. Allow extra time for city traffic."
+    },
+    {
+      "demo_distance_km_from_start": 240,
+      "name": "Gold Coast",
+      "note": "Rough demo estimate. Rest stop and fuel."
+    },
+    {
+      "demo_distance_km_from_start": 330,
+      "name": "Byron Bay",
+      "note": "Rough demo estimate. End of the demo route."
+    }
+  ],
+  "version": "1.3.2",
+  "voice_on": true,
+  "voice_rate": 0.9
+}
