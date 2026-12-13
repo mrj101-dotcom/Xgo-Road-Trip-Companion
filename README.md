@@ -1,6 +1,6 @@
-# Garland Road Trip Companion
+# Xgo Road Trip Companion
 
-**By Joel Garland — Garland AI**
+**By Joel Garland — Xgo AI**
 **Price: US$49 one-off. Demo / educational only.**
 
 ## What it is
@@ -89,7 +89,7 @@ and road works.
 - **Smaller, neater font:** 18px body text, 26px headings, with big tappable buttons kept.
 - **Separate pages, like a real app:** Home, main pages, and Help are separate screens — only one shows at a time. A bottom navigation bar moves between them, and every page has a "Back to Home" button.
 - **More user friendly:** clear labels, helpful hints on every page, confirmation messages when you tap a button, and a Help page in every app.
-- **More professional:** polished header with the Garland brand and a v1.2.0 version badge, card layouts with rounded corners and shadows, colour gradients, and one consistent theme across all Garland apps.
+- **More professional:** polished header with the Xgo brand and a v1.2.0 version badge, card layouts with rounded corners and shadows, colour gradients, and one consistent theme across all Xgo apps.
 - **Fast:** no external requests, no delays, instant replies.
 
 ## Separate pages — how to use them
@@ -176,7 +176,7 @@ No Gemini 5 exists as of Dec 2026 — latest is Gemini 3.8 Flash / Gemini 3 Pro.
 
 **What this product does with it:** Optional upgrade: ask Gemini to draft a trip summary or a packing checklist from the demo route before you leave. Gemini does not provide live routes, traffic, or road conditions — the companion is still a demo, and you must check real road conditions before you go.
 
-**Honest limits:** This product does not beat Gemini on raw capability, model size, or scale — Gemini is Google's model, and this starter simply gives you a simple way to use it. Gemini needs internet, your own key, and Google's usage terms (which may include charges). The product still works fully offline without Gemini. Gemini can get things wrong, so check its answers before acting on them. What Garland offers instead is honest and simple: a one-off price, no subscription, no account needed, and a starter made to help people.
+**Honest limits:** This product does not beat Gemini on raw capability, model size, or scale — Gemini is Google's model, and this starter simply gives you a simple way to use it. Gemini needs internet, your own key, and Google's usage terms (which may include charges). The product still works fully offline without Gemini. Gemini can get things wrong, so check its answers before acting on them. What Xgo offers instead is honest and simple: a one-off price, no subscription, no account needed, and a starter made to help people.
 
 ## Future-proofing (v1.3.0 — Dec 2026)
 
